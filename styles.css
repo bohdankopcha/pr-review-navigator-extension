@@ -5,6 +5,7 @@
 }
 
 /* While Cmd/Ctrl is held: cheap outline on every diff block (no extra DOM) */
+body.prn-cmd-active div[id^="diff-"][role="region"],
 body.prn-cmd-active div[class*="diffEntry"],
 body.prn-cmd-active [data-tagsearch-path] {
   outline: 1px solid rgba(110, 118, 129, 0.25);

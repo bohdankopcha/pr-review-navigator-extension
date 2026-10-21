@@ -6,7 +6,7 @@
 //
 // Supports two GitHub PR UIs:
 //  - "new" (.../pull/N/changes): React-based, diff blocks are
-//    div[class*="diffEntry"], Viewed is a <button aria-pressed> labelled
+//    div[id^="diff-"][role=region] (class names are hashed), Viewed is a <button aria-pressed> labelled
 //    "Viewed" / "Not Viewed".
 //  - "old" (.../pull/N/files): Rails-rendered, diff blocks are
 //    [data-tagsearch-path], Viewed is a hidden
@@ -55,7 +55,7 @@
 
   // ---------- diff block discovery (new + old UI) ----------
 
-  const BLOCK_SELECTOR = 'div[class*="diffEntry"], [data-tagsearch-path]';
+  const BLOCK_SELECTOR = 'div[id^="diff-"][role="region"], div[class*="diffEntry"], [data-tagsearch-path]';
 
   function blockFrom(node) {
     return node && node.closest ? node.closest(BLOCK_SELECTOR) : null;
