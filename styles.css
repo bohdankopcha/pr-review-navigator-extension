@@ -7,7 +7,8 @@
 /* While Cmd/Ctrl is held: cheap outline on every diff block (no extra DOM) */
 body.prn-cmd-active div[id^="diff-"][role="region"],
 body.prn-cmd-active div[class*="diffEntry"],
-body.prn-cmd-active [data-tagsearch-path] {
+body.prn-cmd-active [data-tagsearch-path],
+body.prn-cmd-active article[data-qa="branch-diff-file"] {
   outline: 1px solid rgba(110, 118, 129, 0.25);
   outline-offset: -1px;
   border-radius: 6px;
@@ -22,6 +23,16 @@ body.prn-cmd-active [data-tagsearch-path] {
   background: rgba(110, 118, 129, 0.1);
   border: 1px solid rgba(84, 174, 255, 0.7);
   border-radius: 6px;
+}
+
+/* Bitbucket: above the sticky file header (180), below the PR header (190),
+   with the tag pushed down so the PR header doesn't hide it. */
+article[data-qa="branch-diff-file"] > .prn-overlay {
+  z-index: 185;
+}
+
+article[data-qa="branch-diff-file"] .prn-overlay-tag {
+  top: 195px;
 }
 
 body.prn-alt-active .prn-overlay {

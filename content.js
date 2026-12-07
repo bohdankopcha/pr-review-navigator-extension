@@ -4,7 +4,10 @@
 // Click overlay        -> toggle "Viewed"
 // Click overlay + Alt  -> toggle collapse/expand
 //
-// Supports two GitHub PR UIs:
+// Supports Bitbucket Cloud and two GitHub PR UIs:
+//  - Bitbucket: diff blocks are article[data-qa=branch-diff-file], Viewed is a
+//    checkbox in the file header, collapse is the header chevron. Files are
+//    rendered lazily while scrolling, which the single moving overlay handles.
 //  - "new" (.../pull/N/changes): React-based, diff blocks are
 //    div[id^="diff-"][role=region] (class names are hashed), Viewed is a <button aria-pressed> labelled
 //    "Viewed" / "Not Viewed".
@@ -55,13 +58,18 @@
 
   // ---------- diff block discovery (new + old UI) ----------
 
-  const BLOCK_SELECTOR = 'div[id^="diff-"][role="region"], div[class*="diffEntry"], [data-tagsearch-path]';
+  const BB_BLOCK_SELECTOR = 'article[data-qa="branch-diff-file"]';
+  const BLOCK_SELECTOR =
+    'div[id^="diff-"][role="region"], div[class*="diffEntry"], [data-tagsearch-path], ' + BB_BLOCK_SELECTOR;
 
   function blockFrom(node) {
     return node && node.closest ? node.closest(BLOCK_SELECTOR) : null;
   }
 
   function findViewedControl(block) {
+    if (block.matches(BB_BLOCK_SELECTOR)) {
+      return block.querySelector('[data-testid="file-header"] input[type="checkbox"]');
+    }
     // new UI: <button aria-pressed aria-label="Viewed|Not Viewed">
     const btn = [...block.querySelectorAll('button[aria-pressed]')].find((b) =>
       /^(not )?viewed$/i.test((b.getAttribute('aria-label') || '').trim())
@@ -81,6 +89,10 @@
   }
 
   function findCollapseControl(block) {
+    if (block.matches(BB_BLOCK_SELECTOR)) {
+      // an icon, not a button: the click bubbles up to Bitbucket's handler
+      return block.querySelector('[data-testid="file-header"] [aria-label="Expand/collapse file"]');
+    }
     // old UI
     const header = block.querySelector('.file-header');
     if (header) {
@@ -230,7 +242,8 @@
   // ---------- one-time hint ----------
 
   const HINT_KEY = 'prn-hint-shown';
-  if (!localStorage.getItem(HINT_KEY)) {
+  // Bitbucket injects the script site-wide, so only hint on PR pages.
+  if (/\/pull(-requests)?\/\d+/.test(location.pathname) && !localStorage.getItem(HINT_KEY)) {
     const primaryLabel = isMac ? '⌘' : 'Ctrl';
     const altLabel = isMac ? '⌥' : 'Alt';
     const hint = document.createElement('div');
